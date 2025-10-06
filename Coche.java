@@ -21,4 +21,8 @@ public class Coche {
     public char getLetra() {
         return letra;
     }
+
+    public String toString(){
+        return "El coche es de color "+letra+ " con longitud "+ longitud+ " y su orientacion es "+ vertical;
+    }
 }

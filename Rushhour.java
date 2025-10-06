@@ -2,22 +2,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Rushhour{
-    
     public static void main(String [] args){
 
-        if (args.length < 2) { // modificar texto
-            System.out.println("Comando mal puesto. Utilice: rushhour <accion> -s <cadena> [parametros]");
-        }
-
-        String accion = args[0];
-        String cadena = args[2];
-        String pregunta = null;
+        //String accion = args[0];
+        //String cadena = args[2];
+        //String pregunta = null;
+        String cadena = "BBJoooHoJDDMHAAooMHoKEEMIoKLFFIGGLoo";
         
         List<Coche> listaVehiculos = new ArrayList<>();
         listaVehiculos = crearVehiculos(cadena);
+        listaCoches(listaVehiculos);
 
+        /*
         int verificado = -1;
-
+         
         if("verify" == accion){
             verificado = verify(cadena);
             System.out.println(verificado);
@@ -26,12 +24,15 @@ public class Rushhour{
             question(pregunta);
         }else {
             System.out.println("Debes de poner en el comando la accion verify o question");
-        }
+        }*/
     }
     public static int verify (String cadena) {
         int verificado = -1;
+        
         if (cadena.length() != 36) return verificado = 1;
-
+        for (int i = 0; i < cadena.length(); i++){
+            
+        }
         return verificado;
     }
     public static void question (String pregunta) {
@@ -47,6 +48,7 @@ public class Rushhour{
         for (int i = 0; i < cadena.length(); i++)
             tablero[i/tamano][i%tamano] = cadena.charAt(i);
         
+        imprimirMatriz(tablero);
         // Inicializamos las variables
         char letra;
         boolean vertical = true;
@@ -54,14 +56,12 @@ public class Rushhour{
 
         for (int i=0; i<tamano; i++){
             for(int j=0; j<tamano; j++){
-
                 letra = tablero[i][j];
 
                 if(letra == 'o') continue; // contains(letra) 
 
                 // Buscamos si el vehiculo es horizontal
                 if (letra == tablero[i][j+1] && (tamano > j+1)){
-
                     vertical = false;
 
                     while (letra == tablero[i][j]){
@@ -87,5 +87,19 @@ public class Rushhour{
             }
         } 
         return listaVehiculos;
+    }
+    public static void imprimirMatriz (char [][]tablero){
+        System.out.println("Ejemplo propuesto: ");
+        for (int i=0; i < tablero.length; i++ ) {
+            for (int j=0; j < tablero[i].length; j++){
+                System.out.print(tablero[i][j]+" ");
+            }
+            System.out.println();
+        }
+    }
+    public static void listaCoches (List<Coche> listaVehiculos){
+        for (int i = 0; i < listaVehiculos.size(); i++) {
+            System.out.println(listaVehiculos.get(i));
+        }
     }
 }
