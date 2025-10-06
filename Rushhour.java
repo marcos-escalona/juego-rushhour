@@ -26,14 +26,28 @@ public class Rushhour{
             System.out.println("Debes de poner en el comando la accion verify o question");
         }*/
     }
-    public static int verify (String cadena) {
-        int verificado = -1;
+    public static int verify (String cadena, List<Coche> listaVehiculos) {
         
-        if (cadena.length() != 36) return verificado = 1;
+        if (cadena.length() != 36) return 1;  
         for (int i = 0; i < cadena.length(); i++){
-            
+            if (cadena.charAt(i) != 'o' || (cadena.charAt(i) <= 'A' && cadena.charAt(i) >= 'Z')) return 2;
         }
-        return verificado;
+
+        boolean vehiculo_rojo = true, fila_salida = true;
+        for (int i = 0; i < cadena.length(); i++){
+            if (cadena.charAt(i) == 'A') {vehiculo_rojo = false; break;}
+            else if (cadena.charAt(i) == 'A' && (i >= 12 && i <= 17)) {fila_salida = false; break;}
+        }
+        if (vehiculo_rojo) return 3;
+        else if (fila_salida) return 4; 
+
+        if (listaVehiculos.get('A').getVertical() == true) return 5;
+        
+        for (int i = 0; i < listaVehiculos.size(); i++)
+            if (listaVehiculos.get(i).getLongitud() != 2 || listaVehiculos.get(i).getLongitud() != 3) return 6;
+        
+
+        return -1;
     }
     public static void question (String pregunta) {
 
@@ -51,30 +65,41 @@ public class Rushhour{
         imprimirMatriz(tablero);
         // Inicializamos las variables
         char letra;
-        boolean vertical = true;
-        int longitud = 1;
+        boolean vertical = true, guardado;
+        int longitud = 0;
 
         for (int i=0; i<tamano; i++){
             for(int j=0; j<tamano; j++){
                 letra = tablero[i][j];
+                guardado = false; 
 
-                if(letra == 'o') continue; // contains(letra) 
+                // Si alguna letra ya se ha guardado en la clase, la salta
+                for (int k = 0; k < listaVehiculos.size(); k++) {
+                    Coche coche = listaVehiculos.get(k);
+                    if (coche.getLetra() == letra){
+                        guardado = true;
+                        break;
+                    }
+                }
+                
+                if(letra == 'o' || guardado == true) continue;
 
                 // Buscamos si el vehiculo es horizontal
-                if (letra == tablero[i][j+1] && (tamano > j+1)){
+                if ((j+1 < tamano) && letra == tablero[i][j+1]){
                     vertical = false;
-
-                    while (letra == tablero[i][j]){
+                    
+                    while ((j < tamano) && tablero[i][j] == letra){
                         longitud++;
                         j++;
                     }
+                    j = j - longitud;
+                } else if ((i+1 < tamano) && letra == tablero[i+1][j]) { // el vehiculo es vertical
                     
-                } else { // el vehiculo es vertical
-                    while (tablero[i+1][j] == letra && (tamano > i+1)) {
+                    while ((i < tamano) && tablero[i][j] == letra) {
                         longitud++;
                         i++;
                     }
-                    i = i - longitud + 1; // dejamos en la misma posicion en la que estaba la i
+                    i = i - longitud; // dejamos en la misma posicion en la que estaba la i
                 }
 
                 // Creamos el vehículo y lo agregamos a la lista
@@ -83,7 +108,7 @@ public class Rushhour{
 
                 // Reiniciamos variables para empezar a buscar el siguiente vehiculo
                 vertical = true;
-                longitud = 1;
+                longitud = 0;
             }
         } 
         return listaVehiculos;
@@ -98,8 +123,9 @@ public class Rushhour{
         }
     }
     public static void listaCoches (List<Coche> listaVehiculos){
+        System.out.print("\nListado de los vehiculos. \n" );
         for (int i = 0; i < listaVehiculos.size(); i++) {
-            System.out.println(listaVehiculos.get(i));
+            System.out.println((i+1)+" -> "+listaVehiculos.get(i).toString());
         }
     }
 }

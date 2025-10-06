@@ -23,6 +23,6 @@ public class Coche {
     }
 
     public String toString(){
-        return "El coche es de color "+letra+ " con longitud "+ longitud+ " y su orientacion es "+ vertical;
+        return "El coche es de color "+letra+ " con longitud "+ longitud+ " y su orientacion en vertical es "+ vertical;
     }
 }
