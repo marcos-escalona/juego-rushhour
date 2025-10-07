@@ -1,21 +1,22 @@
 import java.util.ArrayList;
 import java.util.List;
-
 public class Rushhour{
     public static void main(String [] args){
 
-        //String accion = args[0];
-        //String cadena = args[2];
-        //String pregunta = null;
-        String cadena = "BBJoooHoJDDMHAAooMHoKEEMIoKLFFIGGLoo";
+        // String accion = args[0];
+        // String cadena = args[2];
+        // String pregunta = null;
+        String cadena = "BBJoooHoJDDMHAAooMHoKEEMIoKoFFIGGKKo";
         
-        List<Coche> listaVehiculos = new ArrayList<>();
-        listaVehiculos = crearVehiculos(cadena);
-        listaCoches(listaVehiculos);
+        List<Coche> listaPosicionesCoche = new ArrayList<>();
+        listaPosicionesCoche = crearVehiculos(cadena);
+        listaCoches(listaPosicionesCoche);
 
+        
+        int verificado = verify(cadena, listaPosicionesCoche);
+        System.out.println("\n"+verificado);
+        
         /*
-        int verificado = -1;
-         
         if("verify" == accion){
             verificado = verify(cadena);
             System.out.println(verificado);
@@ -26,36 +27,56 @@ public class Rushhour{
             System.out.println("Debes de poner en el comando la accion verify o question");
         }*/
     }
-    public static int verify (String cadena, List<Coche> listaVehiculos) {
+    public static int verify (String cadena, List<Coche> listaPosicionesCoche) {
         
         if (cadena.length() != 36) return 1;  
+        for (int i = 0; i < cadena.length(); i++)
+            if (!((cadena.charAt(i) >= 'A' && cadena.charAt(i) <= 'Z') || cadena.charAt(i) == 'o')) return 2; // optimizar
+
+        boolean vehiculo_rojo = false, fila_salida = false;
         for (int i = 0; i < cadena.length(); i++){
-            if (cadena.charAt(i) != 'o' || (cadena.charAt(i) <= 'A' && cadena.charAt(i) >= 'Z')) return 2;
+            if (cadena.charAt(i) == 'A') {
+                vehiculo_rojo = true;
+                if (i >= 12 && i <= 17) fila_salida = true;
+            }
+        }
+        if (!vehiculo_rojo) return 3;
+        else if (!fila_salida) return 4;
+        
+        for (int i = 0; i < listaPosicionesCoche.size(); i++){
+            if (listaPosicionesCoche.get(i).getVertical() == true && listaPosicionesCoche.get(i).getLetra() == 'A') return 5;
+            else if (listaPosicionesCoche.get(i).getLongitud() != 2 && listaPosicionesCoche.get(i).getLongitud() != 3) return 6;
         }
 
-        boolean vehiculo_rojo = true, fila_salida = true;
-        for (int i = 0; i < cadena.length(); i++){
-            if (cadena.charAt(i) == 'A') {vehiculo_rojo = false; break;}
-            else if (cadena.charAt(i) == 'A' && (i >= 12 && i <= 17)) {fila_salida = false; break;}
+        List<Coche> listaVehiculos = new ArrayList<>();
+        for(int i = 0; i < listaPosicionesCoche.size(); i++)
+            if (i == 0 || listaPosicionesCoche.get(i).getLetra() != listaPosicionesCoche.get(i-1).getLetra()) listaVehiculos.add(listaPosicionesCoche.get(i));
+
+        for (int i = 0; i < listaVehiculos.size(); i++){
+            for (int j = 0; j < listaVehiculos.size(); j++){
+                if (listaVehiculos.get(i).getLetra() == listaVehiculos.get(j).getLetra() && i != j) return 7;
+            }
         }
-        if (vehiculo_rojo) return 3;
-        else if (fila_salida) return 4; 
-
-        if (listaVehiculos.get('A').getVertical() == true) return 5;
         
-        for (int i = 0; i < listaVehiculos.size(); i++)
-            if (listaVehiculos.get(i).getLongitud() != 2 || listaVehiculos.get(i).getLongitud() != 3) return 6;
-        
-
-        return -1;
+        return 0;
     }
     public static void question (String pregunta) {
+        switch (pregunta) {
+            case "--whereis":
 
+                break;
+            case "--what":
+                break;
+            case "--size":
+                break;
+            case "--howmany":
+                break;
+        }
     }
     public static List<Coche> crearVehiculos (String cadena){
         
         int tamano = 6;
-        List<Coche> listaVehiculos = new ArrayList<>();
+        List<Coche> listaPosicionesCoche = new ArrayList<>();
         char [][] tablero = new char [tamano][tamano];
         
         // Empieza desde la fila 0 a 5 y cuando llega a 6%6 aumenta la columna
@@ -73,10 +94,10 @@ public class Rushhour{
                 letra = tablero[i][j];
                 guardado = false; 
 
-                // Si alguna letra ya se ha guardado en la clase, la salta
-                for (int k = 0; k < listaVehiculos.size(); k++) {
-                    Coche coche = listaVehiculos.get(k);
-                    if (coche.getLetra() == letra){
+                // Si alguna posicion ya se ha guardado en la clase, la salta
+                for (int k = 0; k < listaPosicionesCoche.size(); k++) {
+                    Coche coche = listaPosicionesCoche.get(k);
+                    if (coche.getFila() == i && coche.getColumna() == j){
                         guardado = true;
                         break;
                     }
@@ -102,16 +123,22 @@ public class Rushhour{
                     i = i - longitud; // dejamos en la misma posicion en la que estaba la i
                 }
 
-                // Creamos el vehículo y lo agregamos a la lista
-                Coche vehiculo = new Coche(letra, longitud, vertical);
-                listaVehiculos.add(vehiculo);
-
+                // Creamos el vehículo junto con su posicion y lo agregamos a la lista
+                for (int k = 0; k < longitud; k++){
+                    if(vertical){
+                        Coche vehiculo = new Coche(letra, longitud, vertical, k+i, j);
+                        listaPosicionesCoche.add(vehiculo);
+                    }else{
+                        Coche vehiculo = new Coche(letra, longitud, vertical, i, k+j);
+                        listaPosicionesCoche.add(vehiculo);
+                    }
+                }
                 // Reiniciamos variables para empezar a buscar el siguiente vehiculo
                 vertical = true;
                 longitud = 0;
             }
         } 
-        return listaVehiculos;
+        return listaPosicionesCoche;
     }
     public static void imprimirMatriz (char [][]tablero){
         System.out.println("Ejemplo propuesto: ");
@@ -122,10 +149,10 @@ public class Rushhour{
             System.out.println();
         }
     }
-    public static void listaCoches (List<Coche> listaVehiculos){
+    public static void listaCoches (List<Coche> listaPosicionesCoche){
         System.out.print("\nListado de los vehiculos. \n" );
-        for (int i = 0; i < listaVehiculos.size(); i++) {
-            System.out.println((i+1)+" -> "+listaVehiculos.get(i).toString());
+        for (int i = 0; i < listaPosicionesCoche.size(); i++) {
+            System.out.println((i+1)+" -> "+listaPosicionesCoche.get(i).toString());
         }
     }
 }
