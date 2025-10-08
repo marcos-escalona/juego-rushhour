@@ -1,8 +1,10 @@
 import java.util.ArrayList;
 import java.util.List;
 public class Rushhour{
+    // QUE: Metodo principal donde recibe los argumentos del programa del terminal y ejecuta la accion solicitada (verify o question)
+    // PORQUE: se necesita para ejecutar el comando del terminal
     public static void main(String [] args){
-
+        // excepcion por si no se ha escrito bien el comando
         if (args.length < 3 || !args[1].equals("-s")) {
             System.out.println("Tienes que usar la estructura de este comando: java -jar rushhour.jar <accion> -s <cadena> [<pregunta> <complemento>]");
             return;
@@ -11,36 +13,46 @@ public class Rushhour{
         String accion = args[0];
         String cadena = args[2];
         
+        // acciones que ejecuta el codigo (verify o question)
         switch (accion) {
             case "verify":
                 int verificado = verify(cadena);
                 System.out.println(verificado);
                 break;
+
             case "question":
-                if (args.length < 4){
+                if (args.length < 4){ // excepcion de falta de argumentos
                     System.out.println("Faltan argumentos para realizar la pregunta");
                     return;
                 }
                 String pregunta = args[3];
                 String complemento = null;
+
                 if (args.length == 5) complemento = args[4];
+
                 question(cadena, pregunta, complemento);
                 break;
+
             default:
                 System.out.println("Debes de poner en el comando la accion verify o question");
                 break;
         }
     }
+    
+    // QUE: Verifica si la cadena propuesta no tiene errores, devolviendo un entero para indicar el tipo de error
+    // PORQUE: se necesita para saber si la cadena sigue las reglas del juego 
     public static int verify (String cadena) {
         
-        if (cadena.length() != 36) return 1;  
+        if (cadena.length() != 36) return 1;  // Si el tamaño del string no se corresponde con un nivel de 6x6
 
+        // crea una lista de vehiculos
         List<Coche> listaPosicionesCoche = new ArrayList<>();
         listaPosicionesCoche = crearVehiculos(cadena);
         
-        for (int i = 0; i < cadena.length(); i++)
+        for (int i = 0; i < cadena.length(); i++) // Si la cadena contiene caracteres invalidos
             if (!((cadena.charAt(i) >= 'A' && cadena.charAt(i) <= 'Z') || cadena.charAt(i) == 'o')) return 2;
 
+        // si no esta el vehiculo rojo (error 3) y ademas no esta en la fila de salida (error 4)
         boolean vehiculo_rojo = false, fila_salida = false;
         for (int i = 0; i < cadena.length(); i++){
             if (cadena.charAt(i) == 'A') {
@@ -51,11 +63,13 @@ public class Rushhour{
         if (!vehiculo_rojo) return 3;
         else if (!fila_salida) return 4;
         
+        // Si el vehiculo rojo esta verticalmente (error 5) y ademas los vehiculos no tienen longitud 2 o 3 (error 6)
         for (int i = 0; i < listaPosicionesCoche.size(); i++){
             if (listaPosicionesCoche.get(i).getVertical() == true && listaPosicionesCoche.get(i).getLetra() == 'A') return 5;
             else if (listaPosicionesCoche.get(i).getLongitud() != 2 && listaPosicionesCoche.get(i).getLongitud() != 3) return 6;
         }
 
+        // lista de vehiculos unicos y si se duplica alguno salta error 7
         List<Coche> listaVehiculos = new ArrayList<>();
         for(int i = 0; i < listaPosicionesCoche.size(); i++)
             if (i == 0 || listaPosicionesCoche.get(i).getLetra() != listaPosicionesCoche.get(i-1).getLetra()) listaVehiculos.add(listaPosicionesCoche.get(i));
@@ -68,17 +82,24 @@ public class Rushhour{
         
         return 0;
     }
+    
+    // QUE: Hace algunas preguntas de la cadena solicitada como cantidad de vehiculos, tamano, buscar el contenido de una posicion y ubicar un vehiculo
+    // PORQUE: Se necesita para conseguir informacion sobre la cadena sin necesidad de hacerlo manualmente
     public static void question (String cadena, String pregunta, String complemento) {
         
         if (cadena.length() != 36) {
             System.out.println("La cadena tiene que tener 36 caracteres para realizar el question");
             return;
         }
+        // creamos la lista de vehiculos
         List<Coche> listaPosicionesCoche = new ArrayList<>();
         listaPosicionesCoche = crearVehiculos(cadena);
 
+        // buscamos que informacion se pide
         switch (pregunta) {
+            // busca las posiciones de un vehiculo solcitado y si no esta, lo comunica por el pantalla
             case "--whereis":
+                // excepcion si falta el vehiculo a buscar o esta mal construido
                 if (complemento == null || complemento.length() != 1){
                     System.out.println("Complemento invalido para la pregunta --whereis");
                     return;
@@ -92,11 +113,14 @@ public class Rushhour{
                 if (!posicion) System.out.println("El vehiculo proporcionado no esta en la cadena");
                 break;
 
+            // busca un vehiculo en una posicion en especifico
             case "--what":
+                // excepcion si falta la posicion del vehiculo requerida
                 if (complemento == null){
                     System.out.println("Complemento invalido para la pregunta --what. Utiliza este formato: f,c");
                     return;
                 }
+                // excepcion por si no aparecen numeros enteros
                 try{
                     // desglosamos el complemento para poder trabajar con la fila y columna que esta pidiendo, para luego buscarla e imprimir su letra posicionada
                     String[] desglosar = complemento.split(",");
@@ -104,7 +128,7 @@ public class Rushhour{
                     int c = Integer.parseInt(desglosar[1]);
                     boolean esVacio = true;
 
-                    if (f < 0 || f > 5 || c < 0 || c > 5) {
+                    if (f < 0 || f > 5 || c < 0 || c > 5) { // excepcion de rangos de f y c
                         System.out.println("Fila o columna fuera de rango. El rango esta entre [0,5]");
                         return;
                     }
@@ -120,7 +144,9 @@ public class Rushhour{
                 }
                 break;
 
+            // busca un vehiculo e indica que longitud tiene y si no esta, lo comunica por el pantalla
             case "--size":
+                // excepcion si falta el vehiculo a buscar o esta mal construido
                 if (complemento == null || complemento.length() != 1){
                     System.out.println("Complemento invalido para la pregunta --size");
                     return;
@@ -134,7 +160,8 @@ public class Rushhour{
                 }
                 System.out.println("Vehiculo no esta en la cadena");
                 break;
-
+            
+            // devuelve la cantidad total de vehiculos
             case "--howmany":
                 int cont = 0;
                 for(int i = 0; i < listaPosicionesCoche.size(); i++)
@@ -147,6 +174,9 @@ public class Rushhour{
                 break;
         }
     }
+    
+    // QUE: Crea una lista de los vehiculos de la cadena agregandoles longitud, posicion y orientacion a cada uno de ellos
+    // PORQUE: Se necesita tener una lista de vehiculos para poder capturar los errores con el metodo verify o buscar informacion de ellos con el metodo question
     public static List<Coche> crearVehiculos (String cadena){       
         int tamano = 6;
         List<Coche> listaPosicionesCoche = new ArrayList<>();
@@ -185,7 +215,7 @@ public class Rushhour{
                         longitud++;
                         j++;
                     }
-                    j = j - longitud;
+                    j = j - longitud; // ponemos en la posicion original en la que estaba la j
                 } else if ((i+1 < tamano) && letra == tablero[i+1][j]) { // el vehiculo es vertical
                     
                     while ((i < tamano) && tablero[i][j] == letra) {
