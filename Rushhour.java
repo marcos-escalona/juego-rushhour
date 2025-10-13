@@ -12,7 +12,7 @@ public class Rushhour{
 
         String accion = args[0];
         String cadena = args[2];
-        
+
         // acciones que ejecuta el codigo (verify o question)
         switch (accion) {
             case "verify":
@@ -46,8 +46,7 @@ public class Rushhour{
         if (cadena.length() != 36) return 1;  // Si el tamaño del string no se corresponde con un nivel de 6x6
 
         // crea una lista de vehiculos
-        List<Coche> listaPosicionesCoche = new ArrayList<>();
-        listaPosicionesCoche = crearVehiculos(cadena);
+        List<Coche> listaPosicionesCoche = crearVehiculos(cadena);
         
         for (int i = 0; i < cadena.length(); i++) // Si la cadena contiene caracteres invalidos
             if (!((cadena.charAt(i) >= 'A' && cadena.charAt(i) <= 'Z') || cadena.charAt(i) == 'o')) return 2;
@@ -70,30 +69,20 @@ public class Rushhour{
         }
 
         // lista de vehiculos unicos y si se duplica alguno salta error 7
-        List<Coche> listaVehiculos = new ArrayList<>();
-        for(int i = 0; i < listaPosicionesCoche.size(); i++)
-            if (i == 0 || listaPosicionesCoche.get(i).getLetra() != listaPosicionesCoche.get(i-1).getLetra()) listaVehiculos.add(listaPosicionesCoche.get(i));
-
-        for (int i = 0; i < listaVehiculos.size(); i++){
-            for (int j = 0; j < listaVehiculos.size(); j++){
-                if (listaVehiculos.get(i).getLetra() == listaVehiculos.get(j).getLetra() && i != j) return 7;
-            }
+        for (int i = 0; i < listaPosicionesCoche.size(); i++){
+            for (int j = i+1; j < listaPosicionesCoche.size(); j++)
+                if (listaPosicionesCoche.get(i).getLetra() == listaPosicionesCoche.get(j).getLetra()) return 7;
         }
-        
+
         return 0;
     }
     
     // QUE: Hace algunas preguntas de la cadena solicitada como cantidad de vehiculos, tamano, buscar el contenido de una posicion y ubicar un vehiculo
     // PORQUE: Se necesita para conseguir informacion sobre la cadena sin necesidad de hacerlo manualmente
     public static void question (String cadena, String pregunta, String complemento) {
-        
-        if (cadena.length() != 36) {
-            System.out.println("La cadena tiene que tener 36 caracteres para realizar el question");
-            return;
-        }
+
         // creamos la lista de vehiculos
-        List<Coche> listaPosicionesCoche = new ArrayList<>();
-        listaPosicionesCoche = crearVehiculos(cadena);
+        List<Coche> listaPosicionesCoche = crearVehiculos(cadena);
 
         // buscamos que informacion se pide
         switch (pregunta) {
@@ -104,13 +93,16 @@ public class Rushhour{
                     System.out.println("Complemento invalido para la pregunta --whereis");
                     return;
                 }
-                boolean posicion = false;
-                for (int i = 0; i < listaPosicionesCoche.size(); i++)
-                    if (listaPosicionesCoche.get(i).getLetra() == complemento.charAt(0)) {
-                        System.out.print("("+listaPosicionesCoche.get(i).getFila()+", "+listaPosicionesCoche.get(i).getColumna()+")");
-                        posicion = true;
+                
+                for (int i = 0; i < listaPosicionesCoche.size(); i++){
+                    Coche coche = listaPosicionesCoche.get(i);
+                    if (coche.getLetra() == complemento.charAt(0)) {
+                        for(int j=0; j<(coche.getLongitud()); j++)
+                            System.out.print("("+coche.getPosicionFila(j)+", "+coche.getPosicionColumna(j)+")");
+                        return;
                     }
-                if (!posicion) System.out.println("El vehiculo proporcionado no esta en la cadena");
+                }
+                System.out.println("El vehiculo proporcionado no esta en la cadena");
                 break;
 
             // busca un vehiculo en una posicion en especifico
@@ -124,22 +116,24 @@ public class Rushhour{
                 try{
                     // desglosamos el complemento para poder trabajar con la fila y columna que esta pidiendo, para luego buscarla e imprimir su letra posicionada
                     String[] desglosar = complemento.split(",");
-                    int f = Integer.parseInt(desglosar[0]);
-                    int c = Integer.parseInt(desglosar[1]);
-                    boolean esVacio = true;
+                    int fila = Integer.parseInt(desglosar[0]);
+                    int columna = Integer.parseInt(desglosar[1]);
 
-                    if (f < 0 || f > 5 || c < 0 || c > 5) { // excepcion de rangos de f y c
+                    if (fila < 0 || fila > 5 || columna < 0 || columna > 5) { // excepcion de rangos de f y c
                         System.out.println("Fila o columna fuera de rango. El rango esta entre [0,5]");
                         return;
                     }
                     for (int i = 0; i < listaPosicionesCoche.size(); i++){
-                        if(listaPosicionesCoche.get(i).getFila() == f && listaPosicionesCoche.get(i).getColumna() == c){
-                            System.out.println(listaPosicionesCoche.get(i).getLetra());
-                            return;
+                        Coche coche = listaPosicionesCoche.get(i);
+                        for(int j=0; j<coche.getLongitud(); j++) {
+                            if (coche.getPosicionFila(j) == fila && coche.getPosicionColumna(j) == columna){
+                                System.out.println(coche.getLetra());
+                                return;
+                            }
                         }
                     }
-                    if (esVacio) System.out.println("o");
-                } catch (Exception e){
+                    System.out.println("o");
+                } catch (NumberFormatException e){
                     System.out.println("Coordenadas en la fila o columna invalidas. El intervalo entero adecuado es: [0,5] tanto f como c");
                 }
                 break;
@@ -163,10 +157,7 @@ public class Rushhour{
             
             // devuelve la cantidad total de vehiculos
             case "--howmany":
-                int cont = 0;
-                for(int i = 0; i < listaPosicionesCoche.size(); i++)
-                    if (i == 0 || listaPosicionesCoche.get(i).getLetra() != listaPosicionesCoche.get(i-1).getLetra()) cont++;
-                System.out.println(cont);
+                System.out.println(listaPosicionesCoche.size());
                 break;
 
             default:
@@ -181,63 +172,64 @@ public class Rushhour{
         int tamano = 6;
         List<Coche> listaPosicionesCoche = new ArrayList<>();
         char [][] tablero = new char [tamano][tamano];
-        
+        boolean [][] visitado = new boolean[tamano][tamano];
+
         // Empieza desde la fila 0 a 5 y cuando llega a 6%6 aumenta la columna
         for (int i = 0; i < cadena.length(); i++)
             tablero[i/tamano][i%tamano] = cadena.charAt(i);
     
         // Inicializamos las variables
+        Coche coche;
         char letra;
-        boolean vertical = true, guardado;
-        int longitud = 0;
+        boolean vertical = true;
+        int longitud = 1;
 
         for (int i=0; i<tamano; i++){
             for(int j=0; j<tamano; j++){
                 letra = tablero[i][j];
-                guardado = false; 
-
-                // Si alguna posicion ya se ha guardado en la clase, la salta
-                for (int k = 0; k < listaPosicionesCoche.size(); k++) {
-                    Coche coche = listaPosicionesCoche.get(k);
-                    if (coche.getFila() == i && coche.getColumna() == j){
-                        guardado = true;
-                        break;
-                    }
-                }
                 
-                if(letra == 'o' || guardado == true) continue;
-
+                if(letra == 'o' || visitado[i][j]) continue;
+                
                 // Buscamos si el vehiculo es horizontal
                 if ((j+1 < tamano) && letra == tablero[i][j+1]){
                     vertical = false;
-                    
-                    while ((j < tamano) && tablero[i][j] == letra){
+                    coche = new Coche(letra, 0, vertical);
+                    coche.agregarPosicion(i, j);
+                    visitado[i][j] = true;
+
+                    while ((j+1 < tamano) && tablero[i][j+1] == letra){ // el visitado creo que sobra
+                        coche.agregarPosicion(i, j+1);
+                        visitado[i][j+1] = true;
                         longitud++;
                         j++;
                     }
-                    j = j - longitud; // ponemos en la posicion original en la que estaba la j
+                    j = j - (longitud - 1); // ponemos en la posicion original en la que estaba la j
                 } else if ((i+1 < tamano) && letra == tablero[i+1][j]) { // el vehiculo es vertical
                     
-                    while ((i < tamano) && tablero[i][j] == letra) {
+                    coche = new Coche(letra, 0, vertical);
+                    coche.agregarPosicion(i, j);
+                    visitado[i][j] = true;
+
+                    while ((i+1 < tamano) && tablero[i+1][j] == letra) {
+                        coche.agregarPosicion(i+1, j);
+                        visitado[i+1][j] = true;
                         longitud++;
                         i++;
                     }
-                    i = i - longitud; // dejamos en la misma posicion en la que estaba la i
-                } else longitud = 1; // guarda vehiculos de longitud 1, para capturarlo en el verify
-
-                // Creamos el vehículo junto con su posicion y lo agregamos a la lista
-                for (int k = 0; k < longitud; k++){
-                    if(vertical){
-                        Coche vehiculo = new Coche(letra, longitud, vertical, k+i, j);
-                        listaPosicionesCoche.add(vehiculo);
-                    }else{
-                        Coche vehiculo = new Coche(letra, longitud, vertical, i, k+j);
-                        listaPosicionesCoche.add(vehiculo);
-                    }
+                    i = i - (longitud - 1); // dejamos en la misma posicion en la que estaba la i
+                } else {
+                    // Vehículo de longitud 1
+                    coche = new Coche(letra, 1, false); // orientación arbitraria para un coche de tamaño 1
+                    coche.agregarPosicion(i, j);   
+                    visitado[i][j] = true;
                 }
-                // Reiniciamos variables para empezar a buscar el siguiente vehiculo
-                vertical = true;
-                longitud = 0;
+                
+                coche.setLongitud(longitud);
+                listaPosicionesCoche.add(coche);
+
+                // Reiniciamos variables para empezar a buscar el siguiente vehiculo 
+                vertical = true; 
+                longitud = 1;
             }
         } 
         return listaPosicionesCoche;
