@@ -25,9 +25,7 @@ public class Coche {
     // POR QUE: Se necesita para verificar o consultar el tamaño del vehículo
     public int getLongitud() { return longitud; }
 
-    public void setLongitud(int longitud) {
-        this.longitud = longitud;
-    }
+    public void setLongitud(int longitud) { this.longitud = longitud; }
 
     // QUE: Indica si el coche esta orientado verticalmente devolviendo un true si es vertical y false si es horizontal
     // POR QUE: Se necesita para saber en que orientacion esta el vehiculo
@@ -37,12 +35,8 @@ public class Coche {
     // POR QUE: Se necesita para distiguir los vehiculos
     public char getLetra() { return letra; }
     
-    public int getPosicionFila(int i) {
-        return posiciones.get(i)[0];
-    }
+    public int getPosicionFila(int i) { return posiciones.get(i)[0]; }
 
-    public int getPosicionColumna(int i) {
-        return posiciones.get(i)[1];
-    }
+    public int getPosicionColumna(int i) { return posiciones.get(i)[1]; }
 
 }
