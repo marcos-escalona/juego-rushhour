@@ -1,6 +1,6 @@
 import java.util.ArrayList;
 
-public class Coche {
+public class Coche implements Comparable<Coche>{
 
     private char letra;
     private int longitud;
@@ -16,6 +16,8 @@ public class Coche {
         this.posiciones = new ArrayList<>(); // inicializamos la lista
     }
 
+    // QUE: Agrega una posicion a la lista de posiciones del coche (fila y columna)
+    // POR QUE: Se necesita para guardar todas las posiciones de un vehiculo
     public void agregarPosicion(int fila, int columna){
         int[] posicion = {fila, columna};
         posiciones.add(posicion);
@@ -25,6 +27,8 @@ public class Coche {
     // POR QUE: Se necesita para verificar o consultar el tamaño del vehículo
     public int getLongitud() { return longitud; }
 
+    // QUE: Cambia la longitud del coche
+    // POR QUE: Se necesita para actualizar la longitud de un vehiculo ya creado
     public void setLongitud(int longitud) { this.longitud = longitud; }
 
     // QUE: Indica si el coche esta orientado verticalmente devolviendo un true si es vertical y false si es horizontal
@@ -35,8 +39,21 @@ public class Coche {
     // POR QUE: Se necesita para distiguir los vehiculos
     public char getLetra() { return letra; }
     
+    // QUE: Devuelve la fila en la lista de posiciones del coche
+    // POR QUE: Se necesita para saber la fila en la que esta el vehiculo
     public int getPosicionFila(int i) { return posiciones.get(i)[0]; }
 
+    // QUE: Devuelve la columna en la lista de posiciones del coche
+    // POR QUE: Se necesita para saber la columna en la que esta el vehiculo
     public int getPosicionColumna(int i) { return posiciones.get(i)[1]; }
 
+    // QUE: Compara dos coches por su id que es la letra
+    // POR QUE: Se necesita para ordenar los coches alfabeticamente 
+    @Override
+    public int compareTo(Coche c){
+        if (this.letra < c.getLetra()) return -1;
+        else if (this.letra > c.getLetra()) return 1;
+        else return 0;
+
+    }
 }

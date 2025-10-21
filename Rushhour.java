@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 public class Rushhour{
     // QUE: Metodo principal donde recibe los argumentos del programa del terminal y ejecuta la accion solicitada (verify o question)
@@ -34,10 +35,10 @@ public class Rushhour{
                 break;
             
             case "successors":
-            // rushhour successors -s IBBoooIoooDDJoAAooJoKEEMooKooMGGHHHM
+                // rushhour successors -s IBBoooIoooDDJoAAooJoKEEMooKooMGGHHHM
                 List<String> nuevosEstados = sucesores(cadena);
                 for (int i = 0; i < nuevosEstados.size(); i++)
-                    System.out.println(nuevosEstados.get(i));
+                    System.out.println("["+nuevosEstados.get(i)+"]");
                 break;
             default:
                 System.out.println("Debes de poner en el comando la accion verify o question o sucessors");
@@ -209,7 +210,7 @@ public class Rushhour{
                         longitud++;
                         j++;
                     }
-                    j = j - (longitud - 1); // ponemos en la posicion original en la que estaba la j
+                    j = j - (longitud - 1); // ponemos en la posicion tablero en la que estaba la j
                 } else if ((i+1 < tamano) && letra == tablero[i+1][j]) { // el vehiculo es vertical
                     
                     coche = new Coche(letra, 0, vertical);
@@ -241,83 +242,104 @@ public class Rushhour{
         return listaPosicionesCoche;
     }
 
+    // QUE: Lista de posibles estados validos, desde el estado inicial que es la cadena
+    // POR QUE: Se necesita para calcular los sucesores del problema. Los movimientos posibles de los vehiculos
     public static List<String> sucesores (String cadena){
         List<String> nuevosEstados = new ArrayList<>();
         List<Coche> listaPosicionesCoche = crearVehiculos(cadena);
+        Collections.sort(listaPosicionesCoche); // ordenar de forma alfabetica la lista de vehiculos
 
         int tamano = 6; // metodo llamado crearTablero para no repetir codigo
         char [][] tablero = new char [tamano][tamano];
+        char [][] copiaTablero = new char[tamano][tamano];
 
         // Empieza desde la fila 0 a 5 y cuando llega a 6%6 aumenta la columna, convierte la cadena en tablero
         for (int i = 0; i < cadena.length(); i++)
             tablero[i/tamano][i%tamano] = cadena.charAt(i);
 
-        // alomejor es necesario crear una copia del tablero para las modificaciones
         Coche coche;
         for(int i=0; i<listaPosicionesCoche.size(); i++){
             // Posicion inicial del coche, junto con sus datos
             coche = listaPosicionesCoche.get(i);
-            int fila = coche.getPosicionFila(i);
-            int columna = coche.getPosicionColumna(i);
+            int fila = coche.getPosicionFila(0);
+            int columna = coche.getPosicionColumna(0);
             int longitud = coche.getLongitud();
             char letra = coche.getLetra();
             
             int pasos = 1;
             String movimiento;
+            boolean copiado = false;
 
-            // Movimiento en horizontal
-            if (!coche.getVertical()){
+            // Coche en horizontal
+            if (!coche.getVertical()){  
+                // mover a la derecha el coche          
+                while (columna + longitud + pasos -1 < tamano && tablero[fila][columna + longitud + pasos -1] == 'o') { 
+                    if (!copiado){
+                        copiaTablero = copiarTablero(tablero);
+                        copiado = true;
+                    }
+
+                    copiaTablero[fila][columna + pasos -1] = 'o'; // vacía la celda de la izquierda
+                    copiaTablero[fila][columna + longitud + pasos -1] = letra; // agrega la posicion nueva del coche
+
+                    movimiento = letra+"+"+pasos;
+                    String nuevaCadena = convertirTablero(copiaTablero);
+                    nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultmio dato
+
+                    pasos++;
+                }  
+                pasos =1;   
                 // Mover a la izquierda el coche
-                while (columna - pasos >= 0 && tablero[fila][columna-pasos] == 'o') { 
-                    
-                    tablero[fila][columna+longitud-1 + pasos +1] = 'o'; // vacia la ccelda de la derecha
-                    tablero[fila][columna-1] = letra; // agrega la posicion nueva del coche
+                while (columna - pasos >= 0 && tablero[fila][columna-pasos] == 'o') {
+                    if (!copiado){
+                        copiaTablero = copiarTablero(tablero);
+                        copiado = true;
+                    }
+
+                    copiaTablero[fila][columna+longitud-pasos] = 'o'; // vacia la celda de la derecha
+                    copiaTablero[fila][columna-pasos] = letra; // agrega la posicion nueva del coche
 
                     movimiento = letra+"-"+pasos;
-                    String nuevaCadena = convertirTableroACadena(tablero);
+                    String nuevaCadena = convertirTablero(copiaTablero);
                     nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultimo dato
 
                     pasos++;
-                }   
-                // mover a la derecha el coche
-                pasos =1;             
-                while (columna + longitud - 1 + pasos < tamano && tablero[fila][columna + longitud - 1 + pasos] == 'o') { 
-                    
-                    tablero[fila][columna + pasos - 1] = 'o'; // vacía la celda de la izquierda
-                    tablero[fila][columna + longitud - 1 + pasos] = letra; // agrega la posicion nueva del coche
+                } 
 
-                    movimiento = letra+"+"+pasos;
-                    String nuevaCadena = convertirTableroACadena(tablero);
-                    nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultmio dato
-
-                    pasos++;
-                }  
-
-            } else { // movimiento en vertical
-                // mover hacia arriba
-                while (fila - pasos >= 0 && tablero[fila - pasos][columna] == 'o') { 
-                    
-                    tablero[fila+longitud-1][columna] = 'o'; 
-                    tablero[fila - pasos][columna] = letra; // ocupa la posicion nueva del coche
-
-                    movimiento = letra+"-"+pasos;
-                    String nuevaCadena = convertirTableroACadena(tablero);
-                    nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultimo dato
-
-                    pasos++;
-                }       
+            } else { // Coche en vertical      
                 // mover el coche hacia abajo        
-                while (columna < 6 && tablero[fila+longitud][columna] == 'o') { 
-                    
-                    tablero[fila + pasos - 1][columna] = 'o'; 
-                    tablero[fila + longitud - 1 + pasos][columna] = letra; // ocupa la posicion nueva del coche
+                while (fila + longitud + pasos -1 < 6 && tablero[fila + longitud + pasos -1][columna] == 'o') { 
+                    if (!copiado){
+                        copiaTablero = copiarTablero(tablero);
+                        copiado = true;
+                    }
+
+                    copiaTablero[fila + pasos - 1][columna] = 'o'; 
+                    copiaTablero[fila + longitud + pasos -1][columna] = letra; // ocupa la posicion nueva del coche
 
                     movimiento = letra+"+"+pasos;
-                    String nuevaCadena = convertirTableroACadena(tablero);
+                    String nuevaCadena = convertirTablero(copiaTablero);
                     nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultmio dato
 
                     pasos++;
-                }  
+                } 
+                pasos = 1;
+                // mover hacia arriba
+                while (fila + pasos - longitud +1 >= 0 && tablero[fila + pasos - longitud +1][columna] == 'o') { 
+                   if (!copiado){
+                        copiaTablero = copiarTablero(tablero);
+                        copiado = true;
+                    }
+
+                    copiaTablero[fila-pasos+1][columna] = 'o'; 
+                    copiaTablero[fila + pasos - longitud +1][columna] = letra; // ocupa la posicion nueva del coche
+
+                    movimiento = letra+"-"+pasos;
+                    String nuevaCadena = convertirTablero(copiaTablero);
+                    nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultimo dato
+
+                    pasos++;
+                } 
             }
         }
 
@@ -325,7 +347,9 @@ public class Rushhour{
         return nuevosEstados;
     }
 
-    private static String convertirTableroACadena(char[][] tablero) {
+    // QUE: Convierte la matriz de caracteres del tablero en una cadena
+    // POR QUE: Se necesita para representar un estado nuevo en forma de cadena (string)
+    private static String convertirTablero (char[][] tablero) {
         String resultado = "";
         for (int i = 0; i < tablero.length; i++) {
             for (int j = 0; j < tablero[i].length; j++) {
@@ -335,17 +359,20 @@ public class Rushhour{
         return resultado;
     }
 
-    // cambiar nombre por Estado Objetivo
-    public static boolean esObjetivo(String cadena) { // Funcion Objetivo del juego que es detectar si el coche rojo 'A' esta en la salida (2,5)
-        int tamano = 6;
-        for (int i = 0; i < cadena.length(); i++) {
-            if (cadena.charAt(i) == 'A') {
-                int fila = i / tamano;
-                int columna = i % tamano;
-                if (fila == 2 && columna == 5) return true;
+    // QUE: Crea una copia de la cadena proporcionada
+    // POR QUE: Se necesita para representar un nuevo estado sin modificar el estado inicial (la cadena)
+    public static char[][] copiarTablero(char[][] tablero) {
+        int filas = tablero.length;
+        char[][] copiaTablero = new char[filas][];
+
+        for (int i = 0; i < filas; i++) {
+            copiaTablero[i] = new char[tablero[i].length];
+            for (int j = 0; j < tablero[i].length; j++) {
+                copiaTablero[i][j] = tablero[i][j];
             }
         }
-        return false;
+
+        return copiaTablero;
     }
 
 }
