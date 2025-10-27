@@ -23,6 +23,13 @@ public class Coche implements Comparable<Coche>{
         posiciones.add(posicion);
     }
 
+    // QUE: 
+    // POR QUE: 
+    // Limpia las posicones del coche
+    public void limpiarPosiciones() {
+        posiciones.clear();
+    }
+
     // QUE: Devuelve la longitud del coche
     // POR QUE: Se necesita para verificar o consultar el tamaño del vehículo
     public int getLongitud() { return longitud; }
@@ -54,6 +61,5 @@ public class Coche implements Comparable<Coche>{
         if (this.letra < c.getLetra()) return -1;
         else if (this.letra > c.getLetra()) return 1;
         else return 0;
-
     }
 }
