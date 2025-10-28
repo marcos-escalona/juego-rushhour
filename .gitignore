@@ -1,0 +1,3 @@
+# Ignora la carpeta bin con todos los .class
+bin/
+*.class
