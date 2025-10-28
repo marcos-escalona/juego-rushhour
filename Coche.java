@@ -23,9 +23,8 @@ public class Coche implements Comparable<Coche>{
         posiciones.add(posicion);
     }
 
-    // QUE: 
-    // POR QUE: 
-    // Limpia las posicones del coche
+    // QUE: Limpia las posicones de un coche
+    // POR QUE: Se necesita para actualizar las nuevas posiciones de un coche
     public void limpiarPosiciones() {
         posiciones.clear();
     }
