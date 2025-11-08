@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
 public class Rushhour{
     public static int tamano = 6; // Atributo necesario para todos los metodos
     // QUE: Metodo principal donde recibe los argumentos del programa del terminal y ejecuta la accion solicitada (verify o question)
@@ -36,11 +37,29 @@ public class Rushhour{
                 break;
             
             case "successors":
-                // rushhour successors -s IBBoooIoooDDJoAAooJoKEEMooKooMGGHHHM
                 List<String> nuevosEstados = sucesores(cadena);  
                 for (int i = 0; i < nuevosEstados.size(); i++)
                     System.out.println("["+nuevosEstados.get(i)+"]");
                 break;
+
+            case "solver":
+                if (args.length < 4) {
+                    System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS o UCF");
+                    return;
+                }
+                String estrategia = args[3];
+                if (!"BFS".equals(estrategia) || !"DFS".equals(estrategia) || !"UCF".equals(estrategia)) {
+                    System.out.println("Estrategia invalida, utiliza una de estas estrategias: BFS, DFS o UCF");
+                    break;
+                }
+
+                Busqueda buscador = new Busqueda();
+                buscador.buscar(cadena, estrategia);
+
+                if("--stask".equals(args[4])) buscador.mostrarEstadisticas();
+                break;
+
+                //java Rushhour search -s IBBoooIoooDDJoAAooJoKEEMooKooMGGHHHM anchura ejemplo
             default:
                 System.out.println("Debes de poner en el comando la accion verify o question o sucessors");
                 break;
@@ -478,4 +497,5 @@ public class Rushhour{
         }
         return false;
     }
+
 }
