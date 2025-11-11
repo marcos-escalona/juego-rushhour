@@ -14,9 +14,15 @@ public class Nodo implements Comparable<Nodo> {
         this.id = ++contadorId;
         this.estado = estado;
         this.accion = accion;
-        this.padre =  padre.id;
-        this.profundidad = padre.profundidad + 1;
-        this.costo = padre.costo + costoPaso;
+        if (padre == null) {
+            this.padre = -1;
+            this.costo = 0;
+            this.profundidad = 0;
+        } else {
+            this.padre = padre.id;
+            this.costo = padre.costo + costoPaso;
+            this.profundidad = padre.profundidad + 1;
+        }
         this.heuristica = 0;
 
         // Valor segun estrategia

@@ -47,21 +47,41 @@ public class Rushhour{
                     System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS o UCF");
                     return;
                 }
-                String estrategia = args[3];
-                if (!"BFS".equals(estrategia) || !"DFS".equals(estrategia) || !"UCF".equals(estrategia)) {
+                String estrategia = args[4];
+                if (!"BFS".equals(estrategia) && !"DFS".equals(estrategia) && !"UCF".equals(estrategia)) {
                     System.out.println("Estrategia invalida, utiliza una de estas estrategias: BFS, DFS o UCF");
                     break;
                 }
 
-                Busqueda buscador = new Busqueda();
-                buscador.buscar(cadena, estrategia);
+                int profMax = 999999999;
+                // if("--depth".equals(args[5])){
+                //     profMax = Integer.parseInt(args[6]);
+                // }
 
-                if("--stask".equals(args[4])) buscador.mostrarEstadisticas();
+                Busqueda buscador = new Busqueda();
+                List<String> resultado = buscador.buscar(cadena, estrategia, profMax);
+                if (resultado != null){
+                    for (String r : resultado){
+                        String [] partes = r.split(",");
+                        int id = Integer.parseInt(partes[0]);
+                        String idPadre = partes[1];
+                        String accion1 = partes[2];
+                        String estado = partes[3];
+                        int costo = Integer.parseInt(partes[4]);
+                        int profundidad = Integer.parseInt(partes[5]);
+                        int heuristica = Integer.parseInt(partes[6]);
+                        int valor = Integer.parseInt(partes[7]);
+                        System.out.printf("[%d,%s,%s,%s,%d,%d,%d,%d]%n",id,idPadre,accion1,estado,costo,profundidad,heuristica,valor);
+                    }
+                    if ("--stats".equals(args[7])) buscador.mostrarEstadisticas();
+                }
+                else
+                    System.out.println("No se ha encontrado solucion");
+                
                 break;
 
-                //java Rushhour search -s IBBoooIoooDDJoAAooJoKEEMooKooMGGHHHM anchura ejemplo
             default:
-                System.out.println("Debes de poner en el comando la accion verify o question o sucessors");
+                System.out.println("Debes de poner en el comando la accion verify, question, sucessors o solver");
                 break;
         }
     }
