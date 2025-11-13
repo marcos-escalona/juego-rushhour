@@ -1,3 +1,4 @@
+# Action del 13 de Noviembre 2025
 name: Test de laboratorio SI
 on:
 - repository_dispatch
