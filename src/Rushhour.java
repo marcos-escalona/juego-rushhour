@@ -43,37 +43,52 @@ public class Rushhour{
                 break;
 
             case "solver":
+                String estrategia = null;
+                int profMax = 999999999;
+                boolean mostrarStats = false;
+            
+                for (int i = 3; i < args.length; i++) {
+                    switch (args[i]) {
+                        case "--strategy":
+                            if (i + 1 < args.length) {
+                                estrategia = args[i + 1];
+                                i++;
+                            } else {
+                                System.out.println("Falta el nombre de la estrategia tras --strategy");
+                                return;
+                            }
+                            break;
+
+                        case "--depth":
+                            if (i + 1 < args.length) {
+                                profMax = Integer.parseInt(args[i + 1]);
+                                i++;
+                            } else {
+                                System.out.println("Falta el valor de profundidad tras --depth");
+                                return;
+                            }
+                            break;
+
+                        case "--stats":
+                            mostrarStats = true;
+                            break;
+                    }
+                }
                 if (args.length < 4) {
-                    System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS o UCF");
+                    System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS o UCS");
                     return;
                 }
-                String estrategia = args[4];
-                if (!"BFS".equals(estrategia) && !"DFS".equals(estrategia) && !"UCF".equals(estrategia)) {
-                    System.out.println("Estrategia invalida, utiliza una de estas estrategias: BFS, DFS o UCF");
+                if (!"BFS".equals(estrategia) && !"DFS".equals(estrategia) && !"UCS".equals(estrategia)) {
+                    System.out.println("Estrategia invalida, utiliza una de estas estrategias: BFS, DFS o UCS");
                     break;
                 }
-
-                int profMax = 999999999;
-                // if("--depth".equals(args[5])){
-                //     profMax = Integer.parseInt(args[6]);
-                // }
 
                 Busqueda buscador = new Busqueda();
                 List<String> resultado = buscador.buscar(cadena, estrategia, profMax);
                 if (resultado != null){
-                    for (String r : resultado){
-                        String [] partes = r.split(",");
-                        int id = Integer.parseInt(partes[0]);
-                        String idPadre = partes[1];
-                        String accion1 = partes[2];
-                        String estado = partes[3];
-                        int costo = Integer.parseInt(partes[4]);
-                        int profundidad = Integer.parseInt(partes[5]);
-                        int heuristica = Integer.parseInt(partes[6]);
-                        int valor = Integer.parseInt(partes[7]);
-                        System.out.printf("[%d,%s,%s,%s,%d,%d,%d,%d]%n",id,idPadre,accion1,estado,costo,profundidad,heuristica,valor);
-                    }
-                    if ("--stats".equals(args[7])) buscador.mostrarEstadisticas();
+                    for (String r : resultado)
+                        System.out.println(r);
+                    if (mostrarStats) buscador.mostrarEstadisticas();
                 }
                 else
                     System.out.println("No se ha encontrado solucion");
@@ -355,8 +370,8 @@ public class Rushhour{
                     i = i - (longitud - 1); // dejamos en la misma posicion en la que estaba la i
 
                 } else {
-                    // Vehículo de longitud 1
-                    coche = new Coche(letra, 1, false); // orientación arbitraria para un coche de tamaño 1
+                    // Vehiculo de longitud 1
+                    coche = new Coche(letra, 1, false); // orientacion arbitraria para un coche de tamaño 1
                     coche.agregarPosicion(i, j);   
                     visitado[i][j] = true;
                 }
@@ -439,6 +454,26 @@ public class Rushhour{
                 }
     
             } else { // Coche en vertical  
+
+                // mover hacia arriba
+                while (fila - pasos >= 0 && tablero[fila - pasos][columna] == 'o') {
+                    if (!tableroCreado) {
+                        tableroTemporal = crearTablero(cadena);
+                        tableroCreado = true;
+                    }
+
+                    tableroTemporal[fila + longitud - pasos][columna] = 'o';
+                    tableroTemporal[fila - pasos][columna] = letra; // ocupa la posicion nueva del coche
+
+                    movimiento = letra+"+"+pasos;
+                    nuevaCadena = convertirTablero(tableroTemporal);
+                    nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultimo dato
+
+                    pasos++;
+                }   
+                
+                pasos = 1;
+                tableroCreado = false;
                 // mover el coche hacia abajo        
                 while (fila + longitud + pasos - 1 < tamano && tablero[fila + longitud + pasos - 1][columna] == 'o') {
                     if (!tableroCreado) {
@@ -455,25 +490,6 @@ public class Rushhour{
 
                     pasos++;
                 }
-
-                // mover hacia arriba
-                pasos = 1;
-                tableroCreado = false;
-                while (fila + pasos - longitud + 1 >= 0 && tablero[fila + pasos - longitud + 1][columna] == 'o') {
-                    if (!tableroCreado) {
-                        tableroTemporal = crearTablero(cadena);
-                        tableroCreado = true;
-                    }
-
-                    tableroTemporal[fila + pasos + 1][columna] = 'o';
-                    tableroTemporal[fila + pasos - longitud +1][columna] = letra; // ocupa la posicion nueva del coche
-
-                    movimiento = letra+"+"+pasos;
-                    nuevaCadena = convertirTablero(tableroTemporal);
-                    nuevosEstados.add(movimiento+','+nuevaCadena+','+ (tamano-pasos)); // el coste el ultimo dato
-
-                    pasos++;
-                }    
             }
         }
         return nuevosEstados;

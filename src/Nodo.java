@@ -1,44 +1,42 @@
 public class Nodo implements Comparable<Nodo> {
-    private static int contadorId = 0;
 
     public int id;
-    public int padre;     // id del nodo padre 
-    public String estado;
+    public int padre;
     public String accion;
+    public String estado;
     public int costo;
     public int profundidad;
     public int heuristica;
-    public int valor;         // depende de la estrategia
+    public int valor;
 
-    public Nodo(String estado, String accion, Nodo padre, int costoPaso, String estrategia) {
-        this.id = ++contadorId;
-        this.estado = estado;
+    public Nodo(int id, int padre, String accion, String estado,
+                int costo, int profundidad, int heuristica,
+                String estrategia) {
+
+        this.id = id;
+        this.padre = padre;
         this.accion = accion;
-        if (padre == null) {
-            this.padre = -1;
-            this.costo = 0;
-            this.profundidad = 0;
-        } else {
-            this.padre = padre.id;
-            this.costo = padre.costo + costoPaso;
-            this.profundidad = padre.profundidad + 1;
-        }
-        this.heuristica = 0;
+        this.estado = estado;
+        this.costo = costo;
+        this.profundidad = profundidad;
+        this.heuristica = heuristica;
 
-        // Valor segun estrategia
         switch (estrategia) {
-            case "BFS": this.valor = this.profundidad; break; // anchura
-            case "DFS": this.valor = -this.profundidad; break; // profundidad
-            case "UCS": this.valor = this.costo; break; // costo uniforme
+            case "BFS": valor = profundidad; break;
+            case "DFS": valor = -profundidad; break;
+            case "UCS": valor = costo; break;
         }
     }
 
     @Override
-    public int compareTo(Nodo o) { // ordenacion del arbol para las estrategias
+    public int compareTo(Nodo o) {
         if (this.valor != o.valor)
             return Integer.compare(this.valor, o.valor);
         return Integer.compare(this.id, o.id);
     }
 
+    @Override
+    public String toString(){
+        return String.format("[%d,%s,%s,%s,%d,%d,%d,%d]", id, (padre==-1 ? "none" : padre), accion, estado, costo, profundidad, heuristica, valor);
+    }
 }
-

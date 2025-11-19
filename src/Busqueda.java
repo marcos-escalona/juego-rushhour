@@ -1,9 +1,10 @@
 import java.util.*;
 
 public class Busqueda {
-    private Set<String> visitados;
-    private LinkedList<Nodo> frontera;
-    private ArrayList<String> camino;
+
+    private Map<String, Integer> visitados;
+    private Frontera frontera;
+    private Map<Integer, Nodo> ListaNodos;
 
     private long ET;  // tiempo ejecucion
     private int TN;   // total nodos generados
@@ -12,143 +13,147 @@ public class Busqueda {
     private int DF;   // profundidad maxima
 
     public Busqueda() {
-        visitados = new HashSet<>();
-        frontera = new LinkedList<>();
-        camino = new ArrayList<>();
-    }
-
-    // Inserta un nodo ordenado en la frontera segun compareTo
-    public void insertarNodoFrontera(Nodo nodo) {
-        int i = 0;
-        while (i < frontera.size() && frontera.get(i).compareTo(nodo) <= 0) {
-            i++;
-        }
-        frontera.add(i, nodo);
-    }
-
-    // Extrae el primer nodo de la frontera
-    public Nodo extraerNodoFrontera() {
-        if (frontera.isEmpty()) return null;
-        return frontera.removeFirst();
+        frontera = new Frontera();
+        visitados = new HashMap<>();
+        ListaNodos = new HashMap<>();
     }
 
     public List<String> buscar(String estadoInicial, String estrategia, int profMax) {
-        long t0 = System.nanoTime();
-        TN = CN = EN = DF = 0;
 
-        Nodo inicial = new Nodo(estadoInicial, "___", null, 0, estrategia);
-        insertarNodoFrontera(inicial);
+        TN = CN = EN = DF = 0;
+        long t0 = System.nanoTime();
+
+        frontera = new Frontera(); // reinicia frontera
+        ListaNodos.clear();
+        visitados.clear();
+
+        // Nodo raiz
+        Nodo nodoRaiz = new Nodo(0, -1, "___", estadoInicial, 0, 0, 0, estrategia);
+        ListaNodos.put(0, nodoRaiz);
+        frontera.agregarNodo(nodoRaiz);
         TN++;
 
-        camino.add(inicial.id+",none,"+inicial.accion+","+inicial.estado+","+inicial.costo+","+inicial.profundidad+","+inicial.heuristica+","+inicial.valor);
+        System.out.println("ESTADO INICIAL: " + estadoInicial);
 
-        while (!frontera.isEmpty()) {
-            Nodo nodoActual = extraerNodoFrontera();
+        while (!frontera.estaVacia()) {
+
+            Nodo actual = frontera.extraerNodo();
             EN++;
 
-            if (nodoActual.profundidad > DF) {
-                DF = nodoActual.profundidad;
-            }
-
-            if (Rushhour.EstadoObjetivo(nodoActual.estado)) { // comparamos si ya encontramos la solucion
-                System.out.println("Estado objetivo encontrado");
+            System.out.println("¿Objetivo? " + Rushhour.EstadoObjetivo(actual.estado)
+                + " comparando con: [" + actual.estado + "]");
+            // Coprobamos si el estado es el objetivo
+            if (Rushhour.EstadoObjetivo(actual.estado)) { // objetivo alcanzado
                 long t1 = System.nanoTime();
                 ET = (t1 - t0) / 1000;
-                return camino;
+                return formatearSalida(reconstruirCamino(actual));
             }
 
-            if (visitados.contains(nodoActual.estado) && nodoActual.profundidad < profMax) { // podamos el nodo que ya ha sido visitado
+            // Podamos si el estado esta visitado
+            if (visitados.containsKey(actual.estado)) {
                 CN++;
                 continue;
             }
-            visitados.add(nodoActual.estado);
 
-            List<String> sucesores = Rushhour.sucesores(nodoActual.estado); // llamo los sucesores del nodo estado
-            for (String s : sucesores) {
-                System.out.println("Sucesor generado:"+s);
-                String[] partes = s.split(",");
-                String accion = partes[0];
-                String nuevoEstado = partes[1];
-                int costo = Integer.parseInt(partes[2]);
-
-                if (!visitados.contains(nuevoEstado) && nodoActual.profundidad < profMax) {
-                    Nodo nuevoNodo = new Nodo(nuevoEstado, accion, nodoActual, costo, estrategia);
-                    insertarNodoFrontera(nuevoNodo);
-                    TN++;
-
-                    camino.add(nuevoNodo.id+","+nodoActual.id+","+nuevoNodo.accion+","+nuevoNodo.estado+","+nuevoNodo.costo+","+nuevoNodo.profundidad+","+nuevoNodo.heuristica+","+nuevoNodo.valor);
-                } else {
-                    CN++;
-                }
+            // Poda por profundidad solo en DFS
+            if (estrategia.equals("DFS") && actual.profundidad >= profMax) {
+                CN++;
+                continue;
             }
+
+            // Marcamos como visitado
+            switch (estrategia) {
+                case "BFS": visitados.put(actual.estado, actual.profundidad); break;
+                case "DFS": visitados.put(actual.estado, actual.profundidad); break;
+                case "UCS": visitados.put(actual.estado, actual.costo); break;
+            }
+
+            List<String> sucesores = Rushhour.sucesores(actual.estado);
+            for (String suc : sucesores) {
+                String[] p = suc.split(",");
+                String accion = p[0];
+                String nuevoEstado = p[1];
+                int costePaso = Integer.parseInt(p[2]);
+
+                int nuevoCoste = actual.costo + costePaso;
+                int nuevaProf = actual.profundidad + 1;
+
+                boolean podar = false;
+                switch (estrategia) {
+                    case "DFS":
+                        podar = visitados.containsKey(nuevoEstado) || nuevaProf > profMax;
+                        break;
+                    case "BFS":
+                        podar = visitados.containsKey(nuevoEstado);
+                        break;
+                    case "UCS":
+                        if (visitados.containsKey(nuevoEstado) && nuevoCoste >= visitados.get(nuevoEstado))
+                            podar = true;
+                        break;
+                }
+
+                if (podar) {
+                    CN++;
+                    continue;
+                }
+
+                Nodo nuevo = new Nodo(TN, actual.id, accion, nuevoEstado, nuevoCoste, nuevaProf, 0, estrategia);
+                ListaNodos.put(TN, nuevo);
+                TN++;
+                
+                if (nuevo.profundidad > DF) DF = nuevo.profundidad;
+
+                if (estrategia.equals("UCS")) {
+                    frontera.actualizarSiMejor(nuevo); 
+                } else {
+                    frontera.agregarNodo(nuevo);
+                }
+                
+                System.out.println("Anadiendo nodo " + nuevo);
+            }
+
+            System.out.print("Frontera tamano=" + frontera.tamano());
+            System.out.println(", Visitados tamano=" + visitados.size());
+            System.out.println("Contenido de la frontera:");
+            System.out.println(frontera);
+            System.out.println("------------------------------");
         }
 
         long t1 = System.nanoTime();
         ET = (t1 - t0) / 1000;
         return null;
     }
-    
+
+    // Reconstruccion del camino
+    private List<Nodo> reconstruirCamino(Nodo objetivo) {
+        List<Nodo> camino = new ArrayList<>();
+        Nodo act = objetivo;
+
+        while (act != null && act.padre != -1) {
+            camino.add(act);
+            act = ListaNodos.get(act.padre);
+        }
+        camino.add(ListaNodos.get(0));
+        Collections.reverse(camino);
+        return camino;
+    }
+
+    private List<String> formatearSalida(List<Nodo> nodos) {
+        List<String> s = new ArrayList<>();
+        for (Nodo n : nodos) {
+            s.add(n.toString());
+        }
+        return s;
+    }
+
     public void mostrarEstadisticas() {
-        System.out.println("ET: " + ET); // El tiempo de ejecucion (µs)
+        System.out.println("\nET: " + ET); // El tiempo de ejecucion (µs)
         System.out.println("TN: " + TN); // total nodos generados
         System.out.println("CN: " + CN); // Los nodos podados
         System.out.println("EN: " + EN); // Los nodos expandidos
         System.out.println("DF: " + DF); // La profundidad maxima
     }
 
-
-// java -jar rushhour.jar solver -s oooGoooFoGBBEFAAHJEoCCHJEDDDIJooooIo --strategy DFS --depth 20
-
-// [0,none,___,oooGoooFoGBBEFAAHJEoCCHJEDDDIJooooIo,0,0,0,0]
-// [1,0,C-1,oooGoooFoGBBEFAAHJECCoHJEDDDIJooooIo,5,1,0,-1]
-// [9,1,E+1,oooGooEFoGBBEFAAHJECCoHJoDDDIJooooIo,10,2,0,-2]
-// [14,9,C+1,oooGooEFoGBBEFAAHJEoCCHJoDDDIJooooIo,15,3,0,-3]
-// [22,14,D-1,oooGooEFoGBBEFAAHJEoCCHJDDDoIJooooIo,20,4,0,-4]
-// [29,22,C-1,oooGooEFoGBBEFAAHJECCoHJDDDoIJooooIo,25,5,0,-5]
-// [37,29,E+1,EooGooEFoGBBEFAAHJoCCoHJDDDoIJooooIo,30,6,0,-6]
-// [40,37,C+1,EooGooEFoGBBEFAAHJooCCHJDDDoIJooooIo,35,7,0,-7]
-// [47,40,C-2,EooGooEFoGBBEFAAHJCCooHJDDDoIJooooIo,39,8,0,-8]
-// [55,47,D+1,EooGooEFoGBBEFAAHJCCooHJoDDDIJooooIo,44,9,0,-9]
-// [58,55,C+1,EooGooEFoGBBEFAAHJoCCoHJoDDDIJooooIo,49,10,0,-10]
-// [63,58,C+1,EooGooEFoGBBEFAAHJooCCHJoDDDIJooooIo,54,11,0,-11]
-// [77,63,F+1,EFoGooEFoGBBEoAAHJooCCHJoDDDIJooooIo,59,12,0,-12]
-// [4826,77,A-1,EFoGooEFoGBBEAAoHJooCCHJoDDDIJooooIo,64,13,0,-13]
-// [4837,4826,C-1,EFoGooEFoGBBEAAoHJoCCoHJoDDDIJooooIo,69,14,0,-14]
-// [4848,4837,D-1,EFoGooEFoGBBEAAoHJoCCoHJDDDoIJooooIo,74,15,0,-15]
-// [5576,4848,G-3,EFooooEFooBBEAAoHJoCCGHJDDDGIJooooIo,77,16,0,-16]
-// [6837,5576,B-2,EFooooEFBBooEAAoHJoCCGHJDDDGIJooooIo,81,17,0,-17]
-// [7049,6837,H+2,EFooHoEFBBHoEAAooJoCCGoJDDDGIJooooIo,85,18,0,-18]
-// [7119,7049,J-1,EFooHoEFBBHoEAAooooCCGoJDDDGIJooooIJ,90,19,0,-19]
-// [7180,7119,A+3,EFooHoEFBBHoEoooAAoCCGoJDDDGIJooooIJ,93,20,0,-20]
-
-// Mostrando las estadísticas
-// java -jar rushhour.jar solver -s oooGoooFoGBBEFAAHJEoCCHJEDDDIJooooIo --strategy DFS --depth 20 --stats
-
-// [0,none,___,oooGoooFoGBBEFAAHJEoCCHJEDDDIJooooIo,0,0,0,0]
-// [1,0,C-1,oooGoooFoGBBEFAAHJECCoHJEDDDIJooooIo,5,1,0,-1]
-// [9,1,E+1,oooGooEFoGBBEFAAHJECCoHJoDDDIJooooIo,10,2,0,-2]
-// [14,9,C+1,oooGooEFoGBBEFAAHJEoCCHJoDDDIJooooIo,15,3,0,-3]
-// [22,14,D-1,oooGooEFoGBBEFAAHJEoCCHJDDDoIJooooIo,20,4,0,-4]
-// [29,22,C-1,oooGooEFoGBBEFAAHJECCoHJDDDoIJooooIo,25,5,0,-5]
-// [37,29,E+1,EooGooEFoGBBEFAAHJoCCoHJDDDoIJooooIo,30,6,0,-6]
-// [40,37,C+1,EooGooEFoGBBEFAAHJooCCHJDDDoIJooooIo,35,7,0,-7]
-// [47,40,C-2,EooGooEFoGBBEFAAHJCCooHJDDDoIJooooIo,39,8,0,-8]
-// [55,47,D+1,EooGooEFoGBBEFAAHJCCooHJoDDDIJooooIo,44,9,0,-9]
-// [58,55,C+1,EooGooEFoGBBEFAAHJoCCoHJoDDDIJooooIo,49,10,0,-10]
-// [63,58,C+1,EooGooEFoGBBEFAAHJooCCHJoDDDIJooooIo,54,11,0,-11]
-// [77,63,F+1,EFoGooEFoGBBEoAAHJooCCHJoDDDIJooooIo,59,12,0,-12]
-// [4826,77,A-1,EFoGooEFoGBBEAAoHJooCCHJoDDDIJooooIo,64,13,0,-13]
-// [4837,4826,C-1,EFoGooEFoGBBEAAoHJoCCoHJoDDDIJooooIo,69,14,0,-14]
-// [4848,4837,D-1,EFoGooEFoGBBEAAoHJoCCoHJDDDoIJooooIo,74,15,0,-15]
-// [5576,4848,G-3,EFooooEFooBBEAAoHJoCCGHJDDDGIJooooIo,77,16,0,-16]
-// [6837,5576,B-2,EFooooEFBBooEAAoHJoCCGHJDDDGIJooooIo,81,17,0,-17]
-// [7049,6837,H+2,EFooHoEFBBHoEAAooJoCCGoJDDDGIJooooIo,85,18,0,-18]
-// [7119,7049,J-1,EFooHoEFBBHoEAAooooCCGoJDDDGIJooooIJ,90,19,0,-19]
-// [7180,7119,A+3,EFooHoEFBBHoEoooAAoCCGoJDDDGIJooooIJ,93,20,0,-20]
-
-// ET: 804814
-// TN: 7192
-// EN: 866
-// CN: 6226
-// DF: 20
 }
+
+
