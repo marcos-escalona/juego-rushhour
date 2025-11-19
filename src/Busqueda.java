@@ -12,12 +12,16 @@ public class Busqueda {
     private int EN;   // nodos expandidos
     private int DF;   // profundidad maxima
 
+    // QUE: Constructor de Busqueda
+    // PORQUE: Se necesita para inicar las estructuras necesarias para la busqueda
     public Busqueda() {
         frontera = new Frontera();
         visitados = new HashMap<>();
         ListaNodos = new HashMap<>();
     }
 
+    // QUE: Metodo principal que realiza la busqueda segun un tipo de estrategia vista en clase
+    // PORQUE: Se necesita para explorar los estados desde el inicial hasta encontrar la solucion
     public List<String> buscar(String estadoInicial, String estrategia, int profMax) {
 
         TN = CN = EN = DF = 0;
@@ -33,20 +37,30 @@ public class Busqueda {
         frontera.agregarNodo(nodoRaiz);
         TN++;
 
-        System.out.println("ESTADO INICIAL: " + estadoInicial);
-
         while (!frontera.estaVacia()) {
 
             Nodo actual = frontera.extraerNodo();
             EN++;
 
-            System.out.println("¿Objetivo? " + Rushhour.EstadoObjetivo(actual.estado)
-                + " comparando con: [" + actual.estado + "]");
             // Coprobamos si el estado es el objetivo
-            if (Rushhour.EstadoObjetivo(actual.estado)) { // objetivo alcanzado
+            if (Rushhour.EstadoObjetivo(actual.estado)) {
                 long t1 = System.nanoTime();
                 ET = (t1 - t0) / 1000;
-                return formatearSalida(reconstruirCamino(actual));
+
+                List<Nodo> camino = new ArrayList<>();
+                List<String> resultado = new ArrayList<>();
+
+                while (actual != null && actual.padre != -1) {
+                    camino.add(actual);
+                    actual = ListaNodos.get(actual.padre);
+                }
+                camino.add(ListaNodos.get(0));
+                Collections.reverse(camino);
+
+                for (Nodo n : camino)
+                    resultado.add(n.toString());
+
+                return resultado;
             }
 
             // Podamos si el estado esta visitado
@@ -81,7 +95,7 @@ public class Busqueda {
                 boolean podar = false;
                 switch (estrategia) {
                     case "DFS":
-                        podar = visitados.containsKey(nuevoEstado) || nuevaProf > profMax;
+                        podar = visitados.containsKey(nuevoEstado) || nuevaProf >= profMax;
                         break;
                     case "BFS":
                         podar = visitados.containsKey(nuevoEstado);
@@ -108,15 +122,7 @@ public class Busqueda {
                 } else {
                     frontera.agregarNodo(nuevo);
                 }
-                
-                System.out.println("Anadiendo nodo " + nuevo);
             }
-
-            System.out.print("Frontera tamano=" + frontera.tamano());
-            System.out.println(", Visitados tamano=" + visitados.size());
-            System.out.println("Contenido de la frontera:");
-            System.out.println(frontera);
-            System.out.println("------------------------------");
         }
 
         long t1 = System.nanoTime();
@@ -124,28 +130,8 @@ public class Busqueda {
         return null;
     }
 
-    // Reconstruccion del camino
-    private List<Nodo> reconstruirCamino(Nodo objetivo) {
-        List<Nodo> camino = new ArrayList<>();
-        Nodo act = objetivo;
-
-        while (act != null && act.padre != -1) {
-            camino.add(act);
-            act = ListaNodos.get(act.padre);
-        }
-        camino.add(ListaNodos.get(0));
-        Collections.reverse(camino);
-        return camino;
-    }
-
-    private List<String> formatearSalida(List<Nodo> nodos) {
-        List<String> s = new ArrayList<>();
-        for (Nodo n : nodos) {
-            s.add(n.toString());
-        }
-        return s;
-    }
-
+    // QUE: Muestra estadisticas de la busqueda
+    // PORQUE: Se necesita para analizar rendimiento y eficacia del algoritmo usando --stats
     public void mostrarEstadisticas() {
         System.out.println("\nET: " + ET); // El tiempo de ejecucion (µs)
         System.out.println("TN: " + TN); // total nodos generados
