@@ -45,4 +45,14 @@ public class Nodo implements Comparable<Nodo> {
     public String toString(){
         return String.format("[%d,%s,%s,%s,%d,%d,%d,%d]", id, (padre==-1 ? "none" : padre), accion, estado, costo, profundidad, heuristica, valor);
     }
+
+    public int getValor() {
+        return valor;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+    
+    
 }

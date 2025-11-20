@@ -27,10 +27,6 @@ public class Busqueda {
         TN = CN = EN = DF = 0;
         long t0 = System.nanoTime();
 
-        frontera = new Frontera(); // reinicia frontera
-        ListaNodos.clear();
-        visitados.clear();
-
         // Nodo raiz
         Nodo nodoRaiz = new Nodo(0, -1, "___", estadoInicial, 0, 0, 0, estrategia);
         ListaNodos.put(0, nodoRaiz);
@@ -40,7 +36,7 @@ public class Busqueda {
         while (!frontera.estaVacia()) {
 
             Nodo actual = frontera.extraerNodo();
-            EN++;
+            
 
             // Coprobamos si el estado es el objetivo
             if (Rushhour.EstadoObjetivo(actual.estado)) {
@@ -61,65 +57,30 @@ public class Busqueda {
                     resultado.add(n.toString());
 
                 return resultado;
-            }
 
-            // Podamos si el estado esta visitado
-            if (visitados.containsKey(actual.estado)) {
-                CN++;
-                continue;
-            }
+            } else if (poda(actual) || actual.profundidad >= profMax){
+                CN++; // Podamos si el estado esta visitado
+            } else {
+                List<String> sucesores = Rushhour.sucesores(actual.estado);
 
-            // Poda por profundidad solo en DFS
-            if (estrategia.equals("DFS") && actual.profundidad >= profMax) {
-                CN++;
-                continue;
-            }
+                visitados.put(actual.getEstado(), Math.abs(actual.getValor()));
+                EN++;
 
-            // Marcamos como visitado
-            switch (estrategia) {
-                case "BFS": visitados.put(actual.estado, actual.profundidad); break;
-                case "DFS": visitados.put(actual.estado, actual.profundidad); break;
-                case "UCS": visitados.put(actual.estado, actual.costo); break;
-            }
+                for (String suc : sucesores) {
+                    String[] p = suc.split(",");
+                    String accion = p[0];
+                    String nuevoEstado = p[1];
+                    int costePaso = Integer.parseInt(p[2]);
 
-            List<String> sucesores = Rushhour.sucesores(actual.estado);
-            for (String suc : sucesores) {
-                String[] p = suc.split(",");
-                String accion = p[0];
-                String nuevoEstado = p[1];
-                int costePaso = Integer.parseInt(p[2]);
+                    int nuevoCoste = actual.costo + costePaso;
+                    int nuevaProf = actual.profundidad + 1;
 
-                int nuevoCoste = actual.costo + costePaso;
-                int nuevaProf = actual.profundidad + 1;
+                    Nodo nuevo = new Nodo(TN, actual.id, accion, nuevoEstado, nuevoCoste, nuevaProf, 0, estrategia);
+                    ListaNodos.put(TN, nuevo);
+                    TN++;
 
-                boolean podar = false;
-                switch (estrategia) {
-                    case "DFS":
-                        podar = visitados.containsKey(nuevoEstado) || nuevaProf >= profMax;
-                        break;
-                    case "BFS":
-                        podar = visitados.containsKey(nuevoEstado);
-                        break;
-                    case "UCS":
-                        if (visitados.containsKey(nuevoEstado) && nuevoCoste >= visitados.get(nuevoEstado))
-                            podar = true;
-                        break;
-                }
+                    if (nuevo.profundidad > DF) DF = nuevo.profundidad;
 
-                if (podar) {
-                    CN++;
-                    continue;
-                }
-
-                Nodo nuevo = new Nodo(TN, actual.id, accion, nuevoEstado, nuevoCoste, nuevaProf, 0, estrategia);
-                ListaNodos.put(TN, nuevo);
-                TN++;
-                
-                if (nuevo.profundidad > DF) DF = nuevo.profundidad;
-
-                if (estrategia.equals("UCS")) {
-                    frontera.actualizarSiMejor(nuevo); 
-                } else {
                     frontera.agregarNodo(nuevo);
                 }
             }
@@ -130,13 +91,19 @@ public class Busqueda {
         return null;
     }
 
+    public boolean poda (Nodo actual) {
+        if (this.visitados.get(actual.estado) != null && visitados.get(actual.estado) <= Math.abs(actual.getValor()))
+            return true;
+        return false;
+    }
+
     // QUE: Muestra estadisticas de la busqueda
     // PORQUE: Se necesita para analizar rendimiento y eficacia del algoritmo usando --stats
     public void mostrarEstadisticas() {
         System.out.println("\nET: " + ET); // El tiempo de ejecucion (µs)
         System.out.println("TN: " + TN); // total nodos generados
-        System.out.println("CN: " + CN); // Los nodos podados
         System.out.println("EN: " + EN); // Los nodos expandidos
+        System.out.println("CN: " + CN); // Los nodos podados
         System.out.println("DF: " + DF); // La profundidad maxima
     }
 
