@@ -33,10 +33,11 @@ public class Busqueda {
         frontera.agregarNodo(nodoRaiz);
         TN++;
 
+        Sucesor generaSucesores = new Sucesor();
+
         while (!frontera.estaVacia()) {
 
             Nodo actual = frontera.extraerNodo();
-            
 
             // Coprobamos si el estado es el objetivo
             if (Rushhour.EstadoObjetivo(actual.estado)) {
@@ -58,24 +59,25 @@ public class Busqueda {
 
                 return resultado;
 
-            } else if (poda(actual) || actual.profundidad >= profMax){
+            } else if (poda(actual) || (profMax != -1 && actual.profundidad >= profMax)){
                 CN++; // Podamos si el estado esta visitado
             } else {
-                List<String> sucesores = Rushhour.sucesores(actual.estado);
+                List<Sucesor> sucesores = generaSucesores.obtenerSucesores(actual.estado);
 
                 visitados.put(actual.getEstado(), Math.abs(actual.getValor()));
                 EN++;
 
-                for (String suc : sucesores) {
-                    String[] p = suc.split(",");
-                    String accion = p[0];
-                    String nuevoEstado = p[1];
-                    int costePaso = Integer.parseInt(p[2]);
+                for (int i =0; i<sucesores.size(); i++) {
+                    Sucesor suc = sucesores.get(i);
+                    String accion = suc.getMovimiento();
+                    String nuevoEstado = suc.getNuevoEstado();
+                    int costePaso = suc.getCoste();
 
                     int nuevoCoste = actual.costo + costePaso;
                     int nuevaProf = actual.profundidad + 1;
 
                     Nodo nuevo = new Nodo(TN, actual.id, accion, nuevoEstado, nuevoCoste, nuevaProf, 0, estrategia);
+
                     ListaNodos.put(TN, nuevo);
                     TN++;
 
@@ -92,8 +94,9 @@ public class Busqueda {
     }
 
     public boolean poda (Nodo actual) {
-        if (this.visitados.get(actual.estado) != null && visitados.get(actual.estado) <= Math.abs(actual.getValor()))
+        if (this.visitados.get(actual.estado) != null && visitados.get(actual.estado) <= Math.abs(actual.getValor())){
             return true;
+        }
         return false;
     }
 
