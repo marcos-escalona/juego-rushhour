@@ -1,4 +1,4 @@
-# Action del 15 de Noviembre 2025
+# Action del 26 de Noviembre 2025
 name: Test de laboratorio SI
 on:
 - repository_dispatch
