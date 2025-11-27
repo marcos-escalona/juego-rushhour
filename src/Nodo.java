@@ -11,9 +11,7 @@ public class Nodo implements Comparable<Nodo> {
 
     // QUE: Constructor de Nodo
     // PORQUE: Se necesita para crear cada nodo con sus propiedades y calcular su valor segun la estrategia
-    public Nodo(int id, int padre, String accion, String estado,
-                int costo, int profundidad, int heuristica,
-                String estrategia) {
+    public Nodo(int id, int padre, String accion, String estado, int costo, int profundidad, int heuristica, String estrategia) {
 
         this.id = id;
         this.padre = padre;
@@ -23,11 +21,27 @@ public class Nodo implements Comparable<Nodo> {
         this.profundidad = profundidad;
         this.heuristica = heuristica;
 
+        switch (heuristica) {
+            case 0:  break;
+            case 1:  break;
+            case 2:  break;
+        }
+
         switch (estrategia) {
             case "BFS": valor = profundidad; break;
             case "DFS": valor = -profundidad; break;
             case "UCS": valor = costo; break;
+            case "GBF": valor = heuristica; break;
+            case "AStar": valor = costo + heuristica; break;
         }
+    }
+
+    public int getValor() {
+        return valor;
+    }
+
+    public String getEstado() {
+        return estado;
     }
 
     // QUE: Compara nodos para ordenarlos en la frontera
@@ -43,16 +57,6 @@ public class Nodo implements Comparable<Nodo> {
     // PORQUE: Formato para imprimirlo al terminal del nodo solucion
     @Override
     public String toString(){
-        return String.format("[%d,%s,%s,%s,%d,%d,%d,%d]", id, (padre==-1 ? "none" : padre), accion, estado, costo, profundidad, heuristica, valor);
-    }
-
-    public int getValor() {
-        return valor;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-    
-    
+        return String.format("[%d,%s,%s,%s,%d,%d,%d,%d]", id, (padre == -1 ? "none" : padre), accion, estado, costo, profundidad, heuristica, valor);
+    }    
 }

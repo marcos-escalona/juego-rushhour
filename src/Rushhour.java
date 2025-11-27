@@ -44,7 +44,7 @@ public class Rushhour{
 
             case "solver":
                 String estrategia = null;
-                int profMax = -1;
+                int profMax = -1, heuristica = -1;
                 boolean mostrarStats = false;
             
                 for (int i = 3; i < args.length; i++) {
@@ -72,14 +72,24 @@ public class Rushhour{
                         case "--stats":
                             mostrarStats = true;
                             break;
+                            
+                        case "--heuristic":
+                            if (i + 1 < args.length) {
+                                heuristica = Integer.parseInt(args[i + 1]);
+                                i++;
+                            } else {
+                                System.out.println("Falta el valor de la heuristica tras --heuristic");
+                                return;
+                            }
+                            break;
                     }
                 }
                 if (args.length < 4) {
-                    System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS o UCS");
+                    System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS, UCS, GBF o AStar");
                     return;
                 }
-                if (!"BFS".equals(estrategia) && !"DFS".equals(estrategia) && !"UCS".equals(estrategia)) {
-                    System.out.println("Estrategia invalida, utiliza una de estas estrategias: BFS, DFS o UCS");
+                if (!"BFS".equals(estrategia) && !"DFS".equals(estrategia) && !"UCS".equals(estrategia) && !"GBF".equals(estrategia) && !"AStar".equals(estrategia)) {
+                    System.out.println("Estrategia invalida, utiliza una de estas estrategias: BFS, DFS, UCS, GBF o AStar");
                     break;
                 }
 

@@ -36,7 +36,7 @@ public class Busqueda {
         Sucesor generaSucesores = new Sucesor();
 
         while (!frontera.estaVacia()) {
-
+            
             Nodo actual = frontera.extraerNodo();
 
             // Coprobamos si el estado es el objetivo
@@ -94,10 +94,7 @@ public class Busqueda {
     }
 
     public boolean poda (Nodo actual) {
-        if (this.visitados.get(actual.estado) != null && visitados.get(actual.estado) <= Math.abs(actual.getValor())){
-            return true;
-        }
-        return false;
+        return this.visitados.get(actual.estado) != null && visitados.get(actual.estado) <= Math.abs(actual.getValor());
     }
 
     // QUE: Muestra estadisticas de la busqueda

@@ -27,20 +27,20 @@ public class Sucesor {
         return coste;
     }
 
-    // QUE: Lista de posibles estados validos, desde el estado inicial que es la cadena
-    // POR QUE: Se necesita para calcular los sucesores del problema. Los movimientos posibles de los vehiculos
-    public List<Sucesor> obtenerSucesores(String cadena) {
-        
+    // QUE: Lista de posibles estados validos, desde el estado inicial (la cadena)
+    // POR QUE: Se necesita para calcular los movimientos posibles de los vehiculos
+    public List<Sucesor> obtenerSucesores(String cadena) {     
+
         List<Sucesor> nuevosEstados = new ArrayList<>();
         List<Coche> listaPosicionesCoche = Rushhour.crearVehiculos(cadena);
         Collections.sort(listaPosicionesCoche); // ordenar de forma alfabetica la lista de vehiculos
 
         for (Coche coche : listaPosicionesCoche) {
             // Generar movimientos con direccion positiva (derecha y arriba)
-            generarMovimientos(nuevosEstados, coche, cadena,true, '+'); 
+            generarMovimientos(nuevosEstados, coche, cadena, true, '+'); 
 
             // Generar movimientos con direccion negativa (izquierda y abajo)
-            generarMovimientos(nuevosEstados, coche, cadena, false,'-');
+            generarMovimientos(nuevosEstados, coche, cadena, false, '-');
         }
         return nuevosEstados;
     }
