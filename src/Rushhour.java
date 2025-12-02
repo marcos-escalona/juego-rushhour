@@ -84,7 +84,7 @@ public class Rushhour{
                             break;
                     }
                 }
-                if (args.length < 4) {
+                if (estrategia == null) {
                     System.out.println("Tienes que utilizar una de estas estrategias: BFS, DFS, UCS, GBF o AStar");
                     return;
                 }
@@ -94,7 +94,7 @@ public class Rushhour{
                 }
 
                 Busqueda buscador = new Busqueda();
-                List<String> resultado = buscador.buscar(cadena, estrategia, profMax);
+                List<String> resultado = buscador.buscar(cadena, estrategia, profMax, heuristica);
                 if (resultado != null){
                     for (String r : resultado)
                         System.out.println(r);

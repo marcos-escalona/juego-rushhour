@@ -22,13 +22,13 @@ public class Busqueda {
 
     // QUE: Metodo principal que realiza la busqueda segun un tipo de estrategia vista en clase
     // PORQUE: Se necesita para explorar los estados desde el inicial hasta encontrar la solucion
-    public List<String> buscar(String estadoInicial, String estrategia, int profMax) {
+    public List<String> buscar(String estadoInicial, String estrategia, int profMax, int heuristica) {
 
         TN = CN = EN = DF = 0;
         long t0 = System.nanoTime();
 
         // Nodo raiz
-        Nodo nodoRaiz = new Nodo(0, -1, "___", estadoInicial, 0, 0, 0, estrategia);
+        Nodo nodoRaiz = new Nodo(0, null, "___", estadoInicial, 0, 0, heuristica, estrategia);
         ListaNodos.put(0, nodoRaiz);
         frontera.agregarNodo(nodoRaiz);
         TN++;
@@ -47,11 +47,10 @@ public class Busqueda {
                 List<Nodo> camino = new ArrayList<>();
                 List<String> resultado = new ArrayList<>();
 
-                while (actual != null && actual.padre != -1) {
+                while (actual != null) {
                     camino.add(actual);
-                    actual = ListaNodos.get(actual.padre);
+                    actual = actual.padre;
                 }
-                camino.add(ListaNodos.get(0));
                 Collections.reverse(camino);
 
                 for (Nodo n : camino)
@@ -76,7 +75,7 @@ public class Busqueda {
                     int nuevoCoste = actual.costo + costePaso;
                     int nuevaProf = actual.profundidad + 1;
 
-                    Nodo nuevo = new Nodo(TN, actual.id, accion, nuevoEstado, nuevoCoste, nuevaProf, 0, estrategia);
+                    Nodo nuevo = new Nodo(TN, actual, accion, nuevoEstado, nuevoCoste, nuevaProf, heuristica, estrategia);
 
                     ListaNodos.put(TN, nuevo);
                     TN++;
