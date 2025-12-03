@@ -25,9 +25,7 @@ public class Coche implements Comparable<Coche>{
 
     // QUE: Limpia las posicones de un coche
     // POR QUE: Se necesita para actualizar las nuevas posiciones de un coche
-    public void limpiarPosiciones() {
-        posiciones.clear();
-    }
+    public void limpiarPosiciones() { posiciones.clear(); }
 
     // QUE: Devuelve la longitud del coche
     // POR QUE: Se necesita para verificar o consultar el tamaño del vehículo

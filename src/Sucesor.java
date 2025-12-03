@@ -7,25 +7,29 @@ public class Sucesor {
     private String nuevoEstado;
     private int coste;
 
+    // QUE: Constructor de Sucesor
+    // PORQUE: Se necesita para tener los atributos necesarios que requiere la clase
     public Sucesor(String movimiento, String nuevoEstado, int coste) {
         this.movimiento = movimiento;
         this.nuevoEstado = nuevoEstado;
         this.coste = coste;
     }
 
+    // QUE: Constructor de Sucesor
+    // PORQUE: Se necesita para llamar a la clase Sucesor desde la clase Busqueda
     public Sucesor(){}
 
-    public String getMovimiento() {
-        return movimiento;
-    }
+    // QUE: Consigue el movimiento del coche
+    // PORQUE: Se necesita para crear el camino dependiendo de las estrategias
+    public String getMovimiento() { return movimiento; }
 
-    public String getNuevoEstado() {
-        return nuevoEstado;
-    }
+    // QUE: Consigue el nuevo estado
+    // PORQUE: Se necesita para cambiar la cadena propuesta para encontrar la solucion
+    public String getNuevoEstado() { return nuevoEstado; }
 
-    public int getCoste() {
-        return coste;
-    }
+    // QUE: Consigue el coste del movimiento
+    // PORQUE: Se necesita para saber el coste que proporciona un movimiento
+    public int getCoste() { return coste; }
 
     // QUE: Lista de posibles estados validos, desde el estado inicial (la cadena)
     // POR QUE: Se necesita para calcular los movimientos posibles de los vehiculos
@@ -45,6 +49,8 @@ public class Sucesor {
         return nuevosEstados;
     }
 
+    // QUE: Genera todos los movimientos de un estado
+    // PORQUE: Se necesita para calcular todos los movimientos posibles de los coches segun el estado proporcionado
     public void generarMovimientos(List<Sucesor> nuevosEstados, Coche coche, String cadenaOriginal, boolean esPositivo, char signo) {
         
         int tamano = Rushhour.tamano;
@@ -108,8 +114,8 @@ public class Sucesor {
         }
     }
 
+    // QUE: Imprime un sucesor
+    // PORQUE: Se necesita para imprimir en el terminal un sucesor requerido
     @Override
-    public String toString() {
-        return movimiento + "," + nuevoEstado + "," + coste;
-    }
+    public String toString() { return movimiento + "," + nuevoEstado + "," + coste; }
 }

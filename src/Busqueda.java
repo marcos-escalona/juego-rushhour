@@ -20,7 +20,7 @@ public class Busqueda {
         ListaNodos = new HashMap<>();
     }
 
-    // QUE: Metodo principal que realiza la busqueda segun un tipo de estrategia vista en clase
+    // QUE: Realiza la busqueda segun un tipo de estrategia vista en clase
     // PORQUE: Se necesita para explorar los estados desde el inicial hasta encontrar la solucion
     public List<String> buscar(String estadoInicial, String estrategia, int profMax, int heuristica) {
 
@@ -92,6 +92,8 @@ public class Busqueda {
         return null;
     }
 
+    // QUE: Poda de nodos
+    // PORQUE: Se necesita para evitar visitar nodos visitados o peores segun su estrategia (utilizando el valo)
     public boolean poda (Nodo actual) {
         return this.visitados.get(actual.estado) != null && visitados.get(actual.estado) <= Math.abs(actual.getValor());
     }
